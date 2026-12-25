@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="Agasajo Navideño 2026">
-<meta property="og:description" content="Suba y vea las fotos de nuestro agasajo. Asociación de Árbitros Independiente Quito.">
+<meta property="og:description" content="Suba y vea las fotos y videos de nuestro agasajo. Asociación de Árbitros Independiente Quito.">
 <title>Agasajo Navideño 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Barlow:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,10 @@ section{padding:92px 0 64px;position:relative}
 #fotos button,.vacia{display:block;padding:8px 8px 0;border:0;border-radius:3px;background:#fffdf7;color:var(--tinta);box-shadow:0 8px 18px #0007;transform:rotate(-2deg);transition:transform .2s}
 #fotos button:nth-child(3n+2){transform:rotate(1.6deg)}#fotos button:nth-child(3n){transform:rotate(-.8deg)}
 #fotos button:hover{transform:scale(1.04)}
-#fotos img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#e6dcc4}
+#fotos .m{position:relative;aspect-ratio:1;background:#e6dcc4;overflow:hidden}
+#fotos .m img,#fotos .m video{width:100%;height:100%;object-fit:cover;display:block}
+#fotos .m.v{background:linear-gradient(#17683f,var(--verde))}
+#fotos .m.v::after{content:"";position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:#c3202be6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:0 0 0 2px #fbeab2}
 #fotos span,.vacia span{display:block;height:36px;font:400 23px/36px "Great Vibes",cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 #vacio{display:flex;justify-content:center;margin:30px 0 8px}
 .vacia{width:128px;margin:0 -10px}.vacia:nth-child(1){transform:rotate(-9deg)}.vacia:nth-child(2){transform:translateY(-10px);z-index:1}.vacia:nth-child(3){transform:rotate(9deg)}
@@ -79,6 +82,7 @@ section{padding:92px 0 64px;position:relative}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog{border:0;padding:0;background:#000;color:#fff;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none}
 dialog[open]{display:flex;flex-direction:column}
+#marco{flex:1;min-height:0;width:100%;border:0}
 #grande{flex:1;min-height:0;width:100%;object-fit:contain}
 .barra{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px}
 .barra span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis}
@@ -99,11 +103,11 @@ dialog[open]{display:flex;flex-direction:column}
     <div class="placa"><div>
       <label for="autor">Su nombre (opcional)</label>
       <input type="text" id="autor" maxlength="40" autocomplete="name">
-      <button id="elegir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Subir mis fotos</button>
-      <input type="file" id="archivos" accept="image/*" multiple hidden>
+      <button id="elegir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Subir fotos y videos</button>
+      <input type="file" id="archivos" accept="image/*,video/*" multiple hidden>
       <progress id="barra" max="1" value="0" hidden></progress>
       <p id="estado" role="status"></p>
-      <p class="nota">Puede elegir varias a la vez. Las verá toda persona que tenga este enlace; le agradecemos subir solo fotos del agasajo.</p>
+      <p class="nota">Puede elegir varios archivos a la vez. Los videos pueden pesar hasta 30 MB (unos 15 a 30 segundos). Los verá toda persona que tenga este enlace; le agradecemos subir solo recuerdos del agasajo.</p>
     </div></div>
   </div>
 </div>
@@ -114,7 +118,7 @@ dialog[open]{display:flex;flex-direction:column}
   <div id="fotos"></div>
   <div class="c fila">
     <button id="actualizar">Actualizar</button>
-    <a class="b" id="carpeta" target="_blank" rel="noopener" hidden>Descargar fotos</a>
+    <a class="b" id="carpeta" target="_blank" rel="noopener" hidden>Descargar todo</a>
     <button id="verqr" hidden>Código QR</button>
     <a class="b" id="wa" target="_blank" rel="noopener" hidden>Compartir por WhatsApp</a>
   </div>
@@ -141,10 +145,11 @@ dialog[open]{display:flex;flex-direction:column}
 
 <dialog id="visor" aria-label="Foto ampliada">
   <img id="grande" alt="" referrerpolicy="no-referrer">
+  <iframe id="marco" title="Video del agasajo" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
   <div class="barra"><button id="ant">Anterior</button><span id="de"></span><button id="sig">Siguiente</button></div>
   <div class="barra"><button id="cerrar" style="flex:1">Cerrar</button></div>
 </dialog>
-<dialog id="qr" aria-label="Código QR"><b>Escanee el código para subir y ver las fotos</b><div id="qrimg"></div><button id="cerrarqr">Cerrar</button></dialog>
+<dialog id="qr" aria-label="Código QR"><b>Escanee el código para subir y ver fotos y videos</b><div id="qrimg"></div><button id="cerrarqr">Cerrar</button></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
@@ -156,9 +161,9 @@ const locales = {};            // vista previa inmediata de lo que acaba de subi
 // Llama a una función de Codigo.gs y devuelve una promesa
 // (sin cookies: así funciona aunque el teléfono tenga varias cuentas de Google)
 const API = 'https://script.google.com/macros/s/AKfycbyxvFgt4gHB5gVJa47N4zLJkLoWRslejrRuXlT_IG_JgvmMs-iZqMtung8Zsw9jU3g/exec';
-const servidor = async (fn, foto, autor) => {
-  const r = await (fn === 'subirFoto'
-    ? fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ foto, autor }) })
+const servidor = async (fn, archivo, autor) => {
+  const r = await (fn !== 'listarFotos'
+    ? fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ [fn === 'subirVideo' ? 'video' : 'foto']: archivo, autor }) })
     : fetch(API + '?api=lista', { credentials: 'omit' }));
   const j = await r.json();
   if (!j.ok) throw new Error(j.error);
@@ -185,20 +190,30 @@ async function reducir(archivo) {
   } finally { URL.revokeObjectURL(u); }
 }
 
+const MAX_VIDEO = 30 * 1024 * 1024;
+const esVideo = a => a.type ? a.type.startsWith('video/') : /\.(mp4|mov|webm|3gp|m4v)$/i.test(a.name);
+const leer = a => new Promise((ok, mal) => {
+  const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => mal(l.error); l.readAsDataURL(a);
+});
+
 function pintar() {
   $('vacio').hidden = fotos.length > 0;
   $('cuenta').textContent = fotos.length
-    ? (fotos.length === 1 ? '1 foto compartida' : fotos.length + ' fotos compartidas')
-    : 'Aún no hay fotos. ¡Le invitamos a subir la primera!';
+    ? (fotos.length === 1 ? '1 recuerdo compartido' : fotos.length + ' recuerdos compartidos')
+    : 'Aún no hay fotos ni videos. ¡Le invitamos a subir el primero!';
   $('fotos').replaceChildren(...fotos.map((f, i) => {
-    const b = document.createElement('button'), m = new Image();
-    b.setAttribute('aria-label', 'Ampliar foto ' + (i + 1) + (f.autor ? ' de ' + f.autor : ''));
+    const b = document.createElement('button'), caja = document.createElement('div');
+    const local = f.video && locales[f.id], m = document.createElement(local ? 'video' : 'img');
+    caja.className = f.video ? 'm v' : 'm'; caja.append(m);
+    if (local) { m.muted = true; m.playsInline = true; m.preload = 'metadata'; }
+    b.setAttribute('aria-label', (f.video ? 'Ver video ' : 'Ampliar foto ') + (i + 1) + (f.autor ? ' de ' + f.autor : ''));
     m.loading = 'lazy'; m.referrerPolicy = 'no-referrer'; m.alt = '';
     let intentos = 0;          // Drive tarda unos segundos en generar la miniatura
-    m.onerror = () => { if (intentos++ < 3) setTimeout(() => m.src = url(f.id, 400) + '&r=' + intentos, 3000 * intentos); };
-    m.src = url(f.id, 400);
+    m.onload = () => { m.style.opacity = 1; };
+    m.onerror = () => { m.style.opacity = 0; if (intentos++ < 3) setTimeout(() => m.src = url(f.id, 400) + '&r=' + intentos, 3000 * intentos); else m.remove(); };
+    m.src = local ? local + '#t=0.1' : url(f.id, 400);
     const pie = document.createElement('span'); pie.textContent = f.autor;
-    b.append(m, pie); b.onclick = () => abrir(i);
+    b.append(caja, pie); b.onclick = () => abrir(i);
     return b;
   }));
 }
@@ -212,7 +227,7 @@ async function cargar() {
     $('carpeta').href = r.carpeta; $('carpeta').hidden = false;
     r.pagina = location.origin + location.pathname;
     if (r.pagina) {
-      $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('Estimados socios: les invitamos a subir y ver las fotos de nuestro Agasajo Navideño 2026 en este enlace: ' + r.pagina);
+      $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('Estimados socios: les invitamos a subir y ver las fotos y videos de nuestro Agasajo Navideño 2026 en este enlace: ' + r.pagina);
       $('wa').hidden = false;
       if (window.qrcode) {
         const q = qrcode(0, 'M'); q.addData(r.pagina); q.make();
@@ -232,24 +247,27 @@ $('archivos').onchange = async () => {
   $('archivos').value = '';
   if (!lista.length || subiendo) return;
   subiendo = true; $('elegir').disabled = true; $('barra').hidden = false;
-  let bien = 0, mal = 0;
+  let bien = 0, mal = 0, grandes = 0;
   for (let i = 0; i < lista.length; i++) {
-    $('estado').textContent = `Subiendo foto ${i + 1} de ${lista.length}. Por favor, no cierre la página.`;
+    const video = esVideo(lista[i]);
+    if (video && lista[i].size > MAX_VIDEO) { grandes++; continue; }
+    $('estado').textContent = `Subiendo ${video ? 'video' : 'foto'} ${i + 1} de ${lista.length}. ${video ? 'Puede tardar varios minutos. ' : ''}Por favor, no cierre la página.`;
     $('barra').value = i / lista.length;
     try {
-      const datos = await reducir(lista[i]);
+      const datos = await (video ? leer(lista[i]) : reducir(lista[i]));
       let r;
       for (let n = 0; ; n++) {
-        try { r = await servidor('subirFoto', datos.split(',')[1], $('autor').value); break; }
+        try { r = await servidor(video ? 'subirVideo' : 'subirFoto', datos.split(',')[1], $('autor').value); break; }
         catch (e) { if (n === 2) throw e; await espera(2000 * (n + 1)); }
       }
-      locales[r.id] = datos; fotos.unshift(r); bien++; pintar();
+      locales[r.id] = video ? URL.createObjectURL(lista[i]) : datos; fotos.unshift(r); bien++; pintar();
     } catch (e) { mal++; }
   }
   $('barra').hidden = true; $('elegir').disabled = false; subiendo = false;
   $('estado').textContent =
-    (bien ? `¡Muchas gracias! Fotos subidas: ${bien}.` : '') +
-    (mal ? ` No se pudieron subir: ${mal}. Por favor, inténtelo nuevamente con esas fotos.` : '');
+    (bien ? `¡Muchas gracias! Archivos subidos: ${bien}.` : '') +
+    (mal ? ` No se pudieron subir: ${mal}. Por favor, inténtelo nuevamente.` : '') +
+    (grandes ? ` Videos de más de 30 MB que no se subieron: ${grandes}. Le sugerimos recortarlos o enviarlos por WhatsApp y subir esa copia.` : '');
 };
 $('actualizar').onclick = cargar;
 setInterval(() => { if (!subiendo && !document.hidden && !$('visor').open) cargar(); }, 120000);
@@ -257,7 +275,9 @@ setInterval(() => { if (!subiendo && !document.hidden && !$('visor').open) carga
 function abrir(i) {
   actual = (i + fotos.length) % fotos.length;
   const f = fotos[actual];
-  $('grande').src = url(f.id, 1600);
+  $('marco').hidden = !f.video; $('grande').hidden = !!f.video;
+  $('marco').src = f.video ? `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview` : 'about:blank';
+  if (f.video) $('grande').removeAttribute('src'); else $('grande').src = url(f.id, 1600);
   $('grande').alt = f.autor ? 'Foto de ' + f.autor : 'Foto del agasajo';
   $('de').textContent = f.autor;
   if (!$('visor').open) $('visor').showModal();
@@ -265,6 +285,7 @@ function abrir(i) {
 $('ant').onclick = () => abrir(actual - 1);
 $('sig').onclick = () => abrir(actual + 1);
 $('cerrar').onclick = () => $('visor').close();
+$('visor').onclose = () => { $('marco').src = 'about:blank'; };
 $('visor').onkeydown = e => { if (e.key === 'ArrowLeft') abrir(actual - 1); if (e.key === 'ArrowRight') abrir(actual + 1); };
 $('verqr').onclick = () => $('qr').showModal();
 $('cerrarqr').onclick = () => $('qr').close();
