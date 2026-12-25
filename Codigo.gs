@@ -4,6 +4,7 @@
  */
 const NOMBRE_CARPETA = 'Album Agasajo Navideño 2026';
 const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEO = 30 * 1024 * 1024;
 
 /** Respuesta JSON para la página alojada fuera de Google. */
 function json_(funcion) {
@@ -15,7 +16,7 @@ function json_(funcion) {
 function doPost(e) {
   return json_(() => {
     const d = JSON.parse(e.postData.contents);
-    return subirFoto(d.foto, d.autor);
+    return d.video ? subirVideo(d.video, d.autor) : subirFoto(d.foto, d.autor);
   });
 }
 
@@ -55,9 +56,36 @@ function subirFoto(base64, autor) {
   if ((bytes[0] & 255) !== 0xFF || (bytes[1] & 255) !== 0xD8) {
     throw new Error('El archivo no es una foto válida.');
   }
+  return guardar_(bytes, 'image/jpeg', 'jpg', autor);
+}
+
+/** Recibe un video corto (MP4, MOV, 3GP o WebM) en base64 y lo guarda. */
+function subirVideo(base64, autor) {
+  if (typeof base64 !== 'string' || base64.length > MAX_VIDEO * 1.4) {
+    throw new Error('El video es demasiado grande.');
+  }
+  const bytes = Utilities.base64Decode(base64);
+  const b = i => bytes[i] & 255;
+  const texto = i => String.fromCharCode(b(i), b(i + 1), b(i + 2), b(i + 3));
+  let tipo;
+  if (texto(4) === 'ftyp') {
+    const marca = texto(8);
+    if (/^(heic|heix|mif1|msf1|avif)$/.test(marca)) throw new Error('El archivo no es un video válido.');
+    tipo = marca === 'qt  ' ? ['video/quicktime', 'mov'] : ['video/mp4', 'mp4'];
+  } else if (b(0) === 0x1A && b(1) === 0x45 && b(2) === 0xDF && b(3) === 0xA3) {
+    tipo = ['video/webm', 'webm'];
+  } else {
+    throw new Error('El archivo no es un video válido.');
+  }
+  const r = guardar_(bytes, tipo[0], tipo[1], autor);
+  r.video = true;
+  return r;
+}
+
+function guardar_(bytes, mime, extension, autor) {
   const nombre = String(autor || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 40);
-  const archivo = Date.now() + '__' + nombre + '.jpg';
-  const f = obtenerCarpeta_().createFile(Utilities.newBlob(bytes, 'image/jpeg', archivo));
+  const archivo = Date.now() + '__' + nombre + '.' + extension;
+  const f = obtenerCarpeta_().createFile(Utilities.newBlob(bytes, mime, archivo));
   CacheService.getScriptCache().remove('fotos');
   return { id: f.getId(), autor: nombre };
 }
@@ -72,8 +100,8 @@ function listarFotos() {
   const it = carpeta.getFiles();
   while (it.hasNext()) {
     const f = it.next();
-    const m = f.getName().match(/^(\d+)__(.*)\.jpg$/);
-    if (m) fotos.push({ id: f.getId(), autor: m[2], t: Number(m[1]) });
+    const m = f.getName().match(/^(\d+)__(.*)\.(jpg|mp4|mov|webm)$/);
+    if (m) fotos.push({ id: f.getId(), autor: m[2], t: Number(m[1]), video: m[3] !== 'jpg' });
   }
   fotos.sort((a, b) => b.t - a.t);
   const r = { fotos: fotos, carpeta: carpeta.getUrl(), pagina: ScriptApp.getService().getUrl() };
